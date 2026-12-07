@@ -1,0 +1,1284 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% set admin_display_name = format_admin_name(admin_user) if admin_user else 'Administrator' %}
+{% set admin_role_label = format_admin_role(admin_user.admin_role) if admin_user and admin_user.admin_role else 'Administrator' %}
+{% set admin_initial = (admin_display_name[:1] | upper) if admin_display_name else 'A' %}
+
+<div class="gh-pd-shell">
+    <!-- Mobile & Tablet Quick Navigation (< lg) -->
+    <nav class="gh-pd-mobile-bar d-lg-none" aria-label="Admin dashboard mobile navigation">
+        <a href="#overview" class="gh-pd-mobile-pill active"><i class="bi bi-speedometer2"></i> Overview</a>
+        <a href="#patients" class="gh-pd-mobile-pill"><i class="bi bi-people"></i> Patients</a>
+        <a href="#doctors" class="gh-pd-mobile-pill"><i class="bi bi-person-badge"></i> Doctors</a>
+        <a href="#departments" class="gh-pd-mobile-pill"><i class="bi bi-hospital"></i> Departments</a>
+        <a href="#appointments" class="gh-pd-mobile-pill"><i class="bi bi-calendar2-check"></i> Appointments</a>
+        <a href="#admin-accounts" class="gh-pd-mobile-pill"><i class="bi bi-shield-check"></i> Admins</a>
+        <a href="#financial" class="gh-pd-mobile-pill"><i class="bi bi-cash-coin"></i> Financial</a>
+        <a href="#reviews" class="gh-pd-mobile-pill"><i class="bi bi-star"></i> Reviews</a>
+        <a href="#reports" class="gh-pd-mobile-pill"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a>
+        <a href="#settings" class="gh-pd-mobile-pill"><i class="bi bi-gear"></i> Settings</a>
+        <a href="{{ url_for('notifications.inbox') }}" class="gh-pd-mobile-pill">
+            <i class="bi bi-bell"></i> Notifications
+            {% if unread_notifications_count %}
+            <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </a>
+        <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0 d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="gh-pd-mobile-pill text-danger">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+        </form>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Sidebar (Desktop) -->
+        <aside class="col-12 col-lg-3 d-none d-lg-block">
+            <div class="gh-pd-sidebar sticky-lg-top" style="top: 5.5rem; z-index: 10;">
+                <div class="gh-pd-brand">
+                    <span class="gh-pd-brand-mark">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold gh-heading small">Generic Hospital</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Admin Navigation</div>
+                    </div>
+                </div>
+
+                <div class="gh-pd-identity">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="gh-pd-avatar">{{ admin_initial }}</div>
+                        <div class="min-w-0">
+                            <div class="fw-bold gh-heading small text-truncate">{{ admin_display_name }}</div>
+                            <div class="gh-text-teal fw-semibold text-truncate" style="font-size: 0.75rem;">
+                                {{ admin_role_label }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="gh-pd-nav">
+                    <li><a href="#overview" class="gh-pd-nav-link active"><i class="bi bi-speedometer2"></i> Overview</a></li>
+                    <li><a href="#patients" class="gh-pd-nav-link"><i class="bi bi-people"></i> Patients</a></li>
+                    <li><a href="#doctors" class="gh-pd-nav-link"><i class="bi bi-person-badge"></i> Doctors</a></li>
+                    <li><a href="#departments" class="gh-pd-nav-link"><i class="bi bi-hospital"></i> Departments</a></li>
+                    <li><a href="#appointments" class="gh-pd-nav-link"><i class="bi bi-calendar2-check"></i> Appointments</a></li>
+                    <li><a href="#admin-accounts" class="gh-pd-nav-link"><i class="bi bi-shield-check"></i> Administrator Accounts</a></li>
+                    <li><a href="#financial" class="gh-pd-nav-link"><i class="bi bi-cash-coin"></i> Financial Management</a></li>
+                    <li><a href="#reviews" class="gh-pd-nav-link"><i class="bi bi-star"></i> Reviews</a></li>
+                    <li><a href="#reports" class="gh-pd-nav-link"><i class="bi bi-file-earmark-bar-graph"></i> Reports</a></li>
+                    <li><a href="#settings" class="gh-pd-nav-link"><i class="bi bi-gear"></i> Settings</a></li>
+                    <li>
+                        <a href="{{ url_for('notifications.inbox') }}" class="gh-pd-nav-link justify-content-between">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-bell"></i> Notifications
+                            </span>
+                            {% if unread_notifications_count %}
+                            <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="pt-2 mt-2 border-top">
+                        <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="gh-pd-nav-link is-logout w-100 border-0 bg-transparent text-start" title="Sign Out">
+                                <i class="bi bi-box-arrow-left"></i> Exit Dashboard
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="col-12 col-lg-9 d-flex flex-column gap-4">
+            <!-- 1. Dashboard Welcome Topbar -->
+            <div class="gh-pd-topbar">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                            <h1 class="h4 fw-bold gh-heading mb-0">Administrator Portal</h1>
+                            <span class="badge-status badge-status-confirmed">
+                                <i class="bi bi-shield-check me-1"></i> Admin Portal
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            <strong class="gh-heading">{{ admin_display_name }}</strong> &bull;
+                            Current Session Role: <span class="fw-semibold gh-heading">{{ admin_user.admin_role|replace('_', ' ')|title if admin_user else 'Administrator' }}</span> &bull;
+                            Full system oversight and configuration.
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="#admin-accounts" class="btn btn-medical-primary btn-sm">
+                            <i class="bi bi-people me-1"></i> Admin Hierarchy
+                        </a>
+                        <a href="#financial" class="btn btn-medical-teal btn-sm">
+                            <i class="bi bi-cash-stack me-1"></i> Financial Rules
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. System Overview & Key Metrics -->
+            <section id="overview" class="gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold gh-heading mb-0">System Overview &amp; Key Metrics</h2>
+                    <span class="text-muted small">Live System Metrics</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-teal"><i class="bi bi-people-fill"></i></div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ patients|length if patients is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Total Patients</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-charcoal"><i class="bi bi-person-badge-fill"></i></div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ doctors|length if doctors is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Total Doctors</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-teal"><i class="bi bi-calendar-check-fill"></i></div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ appt_counts.total if appt_counts is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Total Appointments</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-slate"><i class="bi bi-hourglass-split"></i></div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ appt_counts.pending if appt_counts is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Pending Requests</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Summary Strip -->
+                <div class="gh-pd-card mt-3 py-3">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="gh-pd-stat-icon is-teal" style="width: 40px; height: 40px;"><i class="bi bi-wallet2"></i></div>
+                                <div>
+                                    <small class="text-muted d-block">Total Revenue Summary</small>
+                                    <span class="fw-bold gh-heading">{{ analytics.completed_total if analytics is defined else '0.00' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="gh-pd-stat-icon is-slate" style="width: 40px; height: 40px; color: #b91c1c; background-color: #fef2f2;"><i class="bi bi-arrow-counterclockwise"></i></div>
+                                <div>
+                                    <small class="text-muted d-block">Processed Refunds</small>
+                                    <span class="fw-bold gh-heading">{{ analytics.refunded_total if analytics is defined else '0.00' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4 text-md-end">
+                            <span class="badge-status badge-status-info">Financial Summary</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. User & Patient Management -->
+            <section id="patients" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="h5 fw-bold gh-heading mb-0">User &amp; Patient Management</h2>
+                    {% if has_permission(current_user, Permission.MANAGE_PATIENTS) %}
+                    <button type="button" class="btn btn-medical-teal btn-sm" data-bs-toggle="modal" data-bs-target="#addPatientModal">
+                        <i class="bi bi-person-plus me-1"></i> Add Patient
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="gh-ad-callout mb-3">
+                    <i class="bi bi-shield-check gh-text-teal me-1"></i>
+                    <strong>Role Capability:</strong> All three administrative levels (Default Super Admin, Other Super Admin, Regular Admin) can view, edit profiles, enable/disable accounts, change user permissions, add and delete patient users.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Patient Full Name</th>
+                                <th>Email Address</th>
+                                <th>Phone Number</th>
+                                <th>Account Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if patients %}
+                            {% for pat in patients %}
+                            <tr>
+                                <td class="fw-semibold gh-heading">{{ format_patient_name(pat) }}</td>
+                                <td>{{ pat.user.email if pat.user else '' }}</td>
+                                <td>{{ pat.phone }}</td>
+                                <td>
+                                    <span class="badge-status {{ 'badge-status-confirmed' if pat.user and pat.user.status == 'active' else 'badge-status-cancelled' }}">
+                                        {{ pat.user.status|capitalize if pat.user else 'Unknown' }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1 align-items-center">
+                                        {% if has_permission(current_user, Permission.MANAGE_PATIENTS) %}
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editPatientModal-{{ pat.patient_id }}">
+                                            Edit
+                                        </button>
+                                        {% endif %}
+                                        <form method="POST" action="{{ url_for('admin.set_patient_status', patient_id=pat.patient_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="{{ 'inactive' if pat.user and pat.user.status == 'active' else 'active' }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">
+                                                {{ 'Disable' if pat.user and pat.user.status == 'active' else 'Enable' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin.remove_patient', patient_id=pat.patient_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5">
+                                    <div class="text-muted fs-3 mb-2"><i class="bi bi-people"></i></div>
+                                    <h3 class="h6 fw-bold gh-heading mb-1">No Patient Records Registered Yet</h3>
+                                    <p class="text-muted small mb-0">Registered patient profiles will appear here once accounts are created.</p>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 4. Doctor Management -->
+            <section id="doctors" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="h5 fw-bold gh-heading mb-0">Doctor Management</h2>
+                    {% if has_permission(current_user, Permission.MANAGE_DOCTORS) %}
+                    <button type="button" class="btn btn-medical-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+                        <i class="bi bi-person-badge me-1"></i> Add Doctor
+                    </button>
+                    {% endif %}
+                </div>
+                <div class="gh-ad-callout mb-3">
+                    <i class="bi bi-shield-check gh-text-teal me-1"></i>
+                    <strong>Role Capability:</strong> All three administrative levels can manage doctor accounts, view and edit profiles, configure department associations, and manage account statuses. Consultation fee changes are restricted to Super Admins.
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Department Association</th>
+                                <th>Qualifications</th>
+                                <th>Consultation Fee</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if doctors %}
+                            {% for doc in doctors %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_doctor_name(doc) }}</div>
+                                    {% if doc.user and doc.user.email %}
+                                    <div class="small text-muted">{{ doc.user.email }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ doc.department.name if doc.department else '' }}</td>
+                                <td>{{ doc.qualifications }}</td>
+                                <td>
+                                    {% if has_permission(current_user, Permission.CHANGE_CONSULTATION_FEES) %}
+                                    <form method="POST" action="{{ url_for('admin.set_doctor_fee', doctor_id=doc.doctor_id) }}" class="d-inline-flex gap-1 align-items-center">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="number" step="0.01" min="0" name="consultation_fee" value="{{ doc.consultation_fee }}" class="form-control form-control-sm" style="width: 90px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2">Save</button>
+                                    </form>
+                                    {% else %}
+                                    <span>{{ doc.consultation_fee }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge-status {{ 'badge-status-confirmed' if doc.user and doc.user.status == 'active' else 'badge-status-cancelled' }}">
+                                        {{ doc.user.status|capitalize if doc.user else 'Unknown' }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1 align-items-center">
+                                        {% if has_permission(current_user, Permission.MANAGE_DOCTORS) %}
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editDoctorModal-{{ doc.doctor_id }}">
+                                            Edit
+                                        </button>
+                                        {% endif %}
+                                        <form method="POST" action="{{ url_for('admin.set_doctor_status', doctor_id=doc.doctor_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="{{ 'inactive' if doc.user and doc.user.status == 'active' else 'active' }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">
+                                                {{ 'Disable' if doc.user and doc.user.status == 'active' else 'Enable' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin.remove_doctor', doctor_id=doc.doctor_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted fs-3 mb-2"><i class="bi bi-clipboard2-pulse"></i></div>
+                                    <h3 class="h6 fw-bold gh-heading mb-1">No Doctor Profiles Enrolled Yet</h3>
+                                    <p class="text-muted small mb-0">Medical specialists enrolled by administration will appear here.</p>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 5. Department Management -->
+            <section id="departments" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h2 class="h5 fw-bold gh-heading mb-0">Department Management</h2>
+                    {% if has_permission(current_user, Permission.MANAGE_DEPARTMENTS) %}
+                    <button type="button" class="btn btn-medical-outline btn-sm" data-bs-toggle="modal" data-bs-target="#addDepartmentModal">
+                        <i class="bi bi-plus-circle me-1"></i> Add Department
+                    </button>
+                    {% endif %}
+                </div>
+                <p class="text-muted small mb-3">
+                    Configured hospital clinical departments providing online consultancy services:
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Department Name</th>
+                                <th>Status</th>
+                                <th>Enrolled Doctors</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if departments %}
+                            {% for dept in departments %}
+                            <tr>
+                                <td>{{ dept.department_id }}</td>
+                                <td class="fw-semibold gh-heading">{{ dept.name }}</td>
+                                <td>
+                                    <span class="badge-status {{ 'badge-status-confirmed' if dept.status == 'active' else 'badge-status-cancelled' }}">
+                                        {{ dept.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td><span>{{ dept.doctors|length }} Doctors</span></td>
+                                <td class="text-end">
+                                    {% if has_permission(current_user, Permission.MANAGE_DEPARTMENTS) %}
+                                    <div class="d-inline-flex gap-1 align-items-center">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editDepartmentModal-{{ dept.department_id }}">Edit</button>
+                                        <form method="POST" action="{{ url_for('admin.set_department_status', department_id=dept.department_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="{{ 'inactive' if dept.status == 'active' else 'active' }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">
+                                                {{ 'Deactivate' if dept.status == 'active' else 'Activate' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin.remove_department', department_id=dept.department_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                        </form>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr><td>1</td><td class="fw-semibold gh-heading">Cardiology</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>2</td><td class="fw-semibold gh-heading">Neurology</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>3</td><td class="fw-semibold gh-heading">Orthopedics</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>4</td><td class="fw-semibold gh-heading">Dermatology</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>5</td><td class="fw-semibold gh-heading">Pediatrics</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>6</td><td class="fw-semibold gh-heading">General Medicine</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            <tr><td>7</td><td class="fw-semibold gh-heading">Gynecology</td><td><span class="badge-status badge-status-confirmed">Active</span></td><td><span class="text-muted">[0 Doctors]</span></td><td class="text-end"></td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 6. Appointment Management -->
+            <section id="appointments" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h2 class="h5 fw-bold gh-heading mb-0">Appointment Management &amp; Queue</h2>
+                    <span class="badge-status badge-status-info">Queue Overview</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge-status badge-status-pending">Pending Requests ({{ appt_counts.pending if appt_counts is defined else 0 }})</span>
+                    <span class="badge-status badge-status-confirmed">Confirmed ({{ appt_counts.confirmed if appt_counts is defined else 0 }})</span>
+                    <span class="badge-status badge-status-info">Completed ({{ appt_counts.completed if appt_counts is defined else 0 }})</span>
+                    <span class="badge-status badge-status-cancelled">Cancelled ({{ appt_counts.cancelled if appt_counts is defined else 0 }})</span>
+                    <span class="badge-status badge-status-cancelled" style="background-color: #f1f5f9; color: #64748b;">Rejected ({{ appt_counts.rejected if appt_counts is defined else 0 }})</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Appointment Date &amp; Time</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                                <th>Status Category</th>
+                                <th class="text-end">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if appointments %}
+                            {% for appt in appointments %}
+                            <tr>
+                                <td>
+                                    {{ appt.appointment_date.isoformat() }}
+                                    {% if appt.availability %}
+                                    ({{ appt.availability.start_time.strftime('%H:%M') }} - {{ appt.availability.end_time.strftime('%H:%M') }})
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_patient_name(appt.patient) }}</div>
+                                    {% if appt.patient and appt.patient.user and appt.patient.user.email %}
+                                    <div class="small text-muted">{{ appt.patient.user.email }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_doctor_name(appt.doctor) }}</div>
+                                    {% if appt.doctor and appt.doctor.user and appt.doctor.user.email %}
+                                    <div class="small text-muted">{{ appt.doctor.user.email }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ appt.doctor.department.name if appt.doctor and appt.doctor.department else '' }}</td>
+                                <td><span class="badge-status badge-status-info">{{ appt.status|capitalize }}</span></td>
+                                <td class="text-end"><span class="text-muted small">#{{ appt.appointment_id }}</span></td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="text-muted fs-3 mb-2"><i class="bi bi-calendar-x"></i></div>
+                                    <h3 class="h6 fw-bold gh-heading mb-1">No Appointments in System Queue</h3>
+                                    <p class="text-muted small mb-0">All patient consultation bookings will be logged and monitored here.</p>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 7. Administrative Account Management & 3-Level Hierarchy -->
+            <section id="admin-accounts" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">Administrative Account Management</h2>
+                        <small class="text-muted">Three-Level Role-Based Access Control (RBAC) Architecture</small>
+                    </div>
+                    {% if has_permission(current_user, Permission.MANAGE_REGULAR_ADMINS) or has_permission(current_user, Permission.MANAGE_SUPER_ADMINS) %}
+                    <button type="button" class="btn btn-medical-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+                        <i class="bi bi-person-plus me-1"></i> Provision Admin
+                    </button>
+                    {% else %}
+                    <span class="badge-status badge-status-pending">View Only</span>
+                    {% endif %}
+                </div>
+
+                {% if admin_accounts %}
+                <div class="table-responsive mb-4">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Administrator</th>
+                                <th>Admin Level</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for acct in admin_accounts %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_admin_name(acct) }}</div>
+                                    <div class="small text-muted">{{ acct.email }}</div>
+                                </td>
+                                <td>{{ format_admin_role(acct.admin_role) }}</td>
+                                <td>
+                                    <span class="badge-status {{ 'badge-status-confirmed' if acct.status == 'active' else 'badge-status-cancelled' }}">
+                                        {{ acct.status|capitalize }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if can_manage_admin_target(current_user, acct) %}
+                                    <div class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-bs-toggle="modal" data-bs-target="#editAdminModal-{{ acct.user_id }}">
+                                            Edit Name
+                                        </button>
+                                        {% if has_permission(current_user, Permission.MANAGE_SUPER_ADMINS) %}
+                                        <form method="POST" action="{{ url_for('admin.set_admin_role', target_user_id=acct.user_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="admin_role" value="{{ 'super_admin' if acct.admin_role == 'regular_admin' else 'regular_admin' }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary py-0 px-2">
+                                                {{ 'Promote to Super Admin' if acct.admin_role == 'regular_admin' else 'Demote to Regular Admin' }}
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        <form method="POST" action="{{ url_for('admin.set_admin_status', target_user_id=acct.user_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="status" value="{{ 'inactive' if acct.status == 'active' else 'active' }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning py-0 px-2">
+                                                {{ 'Disable' if acct.status == 'active' else 'Enable' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin.remove_admin', target_user_id=acct.user_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                        </form>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small">Protected / Read-Only</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+                <!-- 3 Hierarchy Role Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="gh-ad-hierarchy-card is-dsa">
+                            <span class="badge-status badge-status-info mb-2">Level 1 (Highest)</span>
+                            <h3 class="h6 fw-bold gh-heading mb-1">Default Super Admin</h3>
+                            <p class="text-muted small mb-2"><strong>Quantity:</strong> Exactly 1 (Immutable)</p>
+                            <ul class="text-muted small ps-3 mb-0">
+                                <li>Only account capable of appointing, editing, disabling, demoting, or removing Other Super Admins.</li>
+                                <li>Cannot be removed, disabled, or demoted through the application.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="gh-ad-hierarchy-card is-sa">
+                            <span class="badge-status badge-status-confirmed mb-2">Level 2</span>
+                            <h3 class="h6 fw-bold gh-heading mb-1">Other Super Admins</h3>
+                            <p class="text-muted small mb-2"><strong>Quantity:</strong> Multiple (No fixed maximum)</p>
+                            <ul class="text-muted small ps-3 mb-0">
+                                <li>Can manage Regular Admin accounts.</li>
+                                <li>Cannot manage Default Super Admin or fellow Other Super Admin accounts.</li>
+                                <li>Can be managed/removed by Default Super Admin.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <div class="gh-ad-hierarchy-card is-ra">
+                            <span class="badge-status badge-status-pending mb-2">Level 3</span>
+                            <h3 class="h6 fw-bold gh-heading mb-1">Regular Admins</h3>
+                            <p class="text-muted small mb-2"><strong>Quantity:</strong> Multiple</p>
+                            <ul class="text-muted small ps-3 mb-0">
+                                <li>Cannot add, edit, delete, disable, demote or change permissions of any administrator.</li>
+                                <li>View-only access to administrator listings.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Administrative Authority Matrix -->
+                <h3 class="h6 fw-bold gh-heading mb-2">Administrative Account Authority Matrix</h3>
+                <div class="table-responsive mb-4">
+                    <table class="table table-bordered permission-table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Administrative Capability</th>
+                                <th class="text-center">Default Super Admin (1)</th>
+                                <th class="text-center">Other Super Admins (N)</th>
+                                <th class="text-center">Regular Admins (N)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Account Limit in System</td>
+                                <td class="text-center"><span class="fw-bold gh-heading">Exactly 1</span></td>
+                                <td class="text-center">Multiple (No fixed max)</td>
+                                <td class="text-center">Multiple</td>
+                            </tr>
+                            <tr>
+                                <td>Appoint / Edit / Disable / Remove Other Super Admins</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                            </tr>
+                            <tr>
+                                <td>Manage Regular Admin Accounts</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                            </tr>
+                            <tr>
+                                <td>Account Can Be Removed / Disabled / Demoted</td>
+                                <td class="text-center"><span class="permission-badge-no">No (Immutable)</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes (by Default SA)</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes (by Super Admins)</span></td>
+                            </tr>
+                            <tr>
+                                <td>View Administrator Accounts List</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes (View Only)</span></td>
+                            </tr>
+                            <tr>
+                                <td>Modify Any Administrator Permissions</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes (Regular Admins only)</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- User & Doctor Management Permission Matrix -->
+                <h3 class="h6 fw-bold gh-heading mb-2">User &amp; Doctor Management Authority Matrix</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered permission-table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User &amp; Doctor Operation</th>
+                                <th class="text-center">Default Super Admin</th>
+                                <th class="text-center">Other Super Admins</th>
+                                <th class="text-center">Regular Admins</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>View &amp; Edit Patient Profiles</td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td></tr>
+                            <tr><td>Change User Permissions</td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td></tr>
+                            <tr><td>Enable &amp; Disable User Accounts</td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td></tr>
+                            <tr><td>Add &amp; Delete Users</td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td></tr>
+                            <tr><td>Fully Manage Doctor Accounts &amp; Profiles</td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td><td class="text-center"><span class="permission-badge-yes">Yes</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 8. Financial Management -->
+            <section id="financial" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">Financial Management &amp; Permissions Matrix</h2>
+                        <small class="text-muted">Approved Financial Decision Rules</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if has_permission(current_user, Permission.MANAGE_PAYMENT_SETTINGS) %}
+                        <form method="POST" action="{{ url_for('admin.manage_payment_settings') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-medical-teal btn-sm">
+                                <i class="bi bi-gear me-1"></i> Payment Settings
+                            </button>
+                        </form>
+                        {% endif %}
+                        {% if has_permission(current_user, Permission.FINAL_FINANCIAL_DECISIONS) %}
+                        <form method="POST" action="{{ url_for('admin.final_financial_decision') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-medical-primary btn-sm">
+                                <i class="bi bi-check2-circle me-1"></i> Final Financial Decision
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered permission-table mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Financial Operation</th>
+                                <th class="text-center">Default Super Admin</th>
+                                <th class="text-center">Other Super Admins</th>
+                                <th class="text-center">Regular Admins</th>
+                                <th>Status Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="fw-semibold gh-heading">Consultation Fee Changes</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                                <td><span class="badge-status badge-status-confirmed">Confirmed Rule</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold gh-heading">Refund Approval</td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td class="text-center"><span class="permission-badge-yes">Yes</span></td>
+                                <td><span class="badge-status badge-status-confirmed">Confirmed Rule (All 3 Levels)</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold gh-heading">Payment Settings Management</td>
+                                <td class="text-center"><span class="permission-badge-proposed">Proposed &ndash; Pending
+                                        Approval</span></td>
+                                <td class="text-center"><span class="permission-badge-proposed">Proposed &ndash; Pending
+                                        Approval</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                                <td><span class="badge-status badge-status-pending">Regular Admin Restricted</span></td>
+                            </tr>
+                            <tr>
+                                <td class="fw-semibold gh-heading">Final Financial Decisions</td>
+                                <td class="text-center"><span class="permission-badge-proposed">Proposed &ndash; Pending
+                                        Approval</span></td>
+                                <td class="text-center"><span class="permission-badge-proposed">Proposed &ndash; Pending
+                                        Approval</span></td>
+                                <td class="text-center"><span class="permission-badge-no">No</span></td>
+                                <td><span class="badge-status badge-status-pending">Regular Admin Restricted</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if payments %}
+                <div class="mt-4 pt-3 border-top">
+                    <h3 class="h6 fw-bold gh-heading mb-2">Refund Approval Queue</h3>
+                    <div class="table-responsive">
+                        <table class="table table-medical table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Appointment ID</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pay in payments %}
+                                <tr>
+                                    <td>#{{ pay.payment_id }}</td>
+                                    <td>#{{ pay.appointment_id }}</td>
+                                    <td>{{ pay.amount }}</td>
+                                    <td>{{ pay.payment_status|capitalize }}</td>
+                                    <td class="text-end">
+                                        {% if pay.payment_status == 'completed' and has_permission(current_user, Permission.APPROVE_REFUNDS) %}
+                                        <form method="POST" action="{{ url_for('admin.refund_payment', payment_id=pay.payment_id) }}" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Approve Refund</button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted small">{{ pay.payment_status|capitalize }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- 9. Reviews, Reports & System Settings -->
+            <div class="row g-4">
+                <div id="reviews" class="col-12 col-lg-6 gh-pd-anchor">
+                    <div class="gh-pd-card h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold gh-heading mb-0">Reviews Moderation</h2>
+                            <span class="badge-status badge-status-info">{{ reviews_for_moderation|length if reviews_for_moderation is defined else 0 }} Total</span>
+                        </div>
+                        {% if reviews_for_moderation %}
+                        <div class="d-flex flex-column gap-2" style="max-height: 360px; overflow-y: auto;">
+                            {% for rev in reviews_for_moderation %}
+                            <div class="gh-dd-review-card">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold small gh-heading">Review #{{ rev.review_id }} &bull; &#9733; {{ rev.rating }}/5</span>
+                                    {% if rev.is_visible %}
+                                    <span class="badge-status badge-status-confirmed">Visible</span>
+                                    {% else %}
+                                    <span class="badge-status badge-status-cancelled">Hidden</span>
+                                    {% endif %}
+                                </div>
+                                <div class="small text-muted mb-1">
+                                    Doctor: {{ format_doctor_name(rev.doctor) }} ({{ rev.doctor.user.email if rev.doctor and rev.doctor.user else rev.doctor_id }})
+                                    &bull; Patient: {{ format_patient_name(rev.patient) }}
+                                </div>
+                                {% if rev.comment %}
+                                <p class="small text-muted mb-1">{{ rev.comment }}</p>
+                                {% endif %}
+                                {% if rev.moderation_reason %}
+                                <div class="small text-danger mb-2">Reason: {{ rev.moderation_reason }}</div>
+                                {% endif %}
+                                {% if has_permission(admin_user, Permission.MODERATE_REVIEWS) %}
+                                {% if rev.is_visible %}
+                                <form method="POST" action="{{ url_for('admin.moderate_review_route', review_id=rev.review_id) }}" class="d-flex gap-1 align-items-center">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="hide">
+                                    <input type="text" name="reason" maxlength="255" required class="form-control form-control-sm" placeholder="Reason to hide...">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">Hide</button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('admin.moderate_review_route', review_id=rev.review_id) }}" class="d-flex gap-1 align-items-center">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="action" value="restore">
+                                    <input type="text" name="reason" maxlength="255" class="form-control form-control-sm" placeholder="Restore note (optional)...">
+                                    <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">Restore</button>
+                                </form>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="empty-state-card flex-grow-1 d-flex flex-column justify-content-center">
+                            <div class="empty-state-icon text-muted"><i class="bi bi-chat-square-quote"></i></div>
+                            <h3 class="h6 fw-bold gh-heading mb-1">No Patient Reviews Submitted</h3>
+                            <p class="text-muted small mb-0">Patient reviews of doctors and hospital departments will appear here for administrative moderation once submitted.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div id="reports" class="col-12 col-lg-6 gh-pd-anchor">
+                    <div class="gh-pd-card h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold gh-heading mb-0">Reports &amp; Analytics</h2>
+                            <span class="badge-status badge-status-info">Live Metrics</span>
+                        </div>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="gh-ad-analytics-item">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold gh-heading small">Monthly Appointment Volume</span>
+                                    <span class="text-muted small">{{ analytics.monthly_appointments if analytics is defined else 0 }} this month / {{ analytics.total_appointments if analytics is defined else 0 }} total</span>
+                                </div>
+                            </div>
+                            <div class="gh-ad-analytics-item">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold gh-heading small">Department Consultation Distribution</span>
+                                    <span class="text-muted small">{{ analytics.active_departments_count if analytics is defined else 0 }} Active Departments</span>
+                                </div>
+                                {% if analytics is defined and analytics.department_distribution %}
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    {% for item in analytics.department_distribution %}
+                                    <span class="gh-ad-dept-pill">{{ item.name }}: <strong>{{ item.count }}</strong></span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="gh-ad-analytics-item">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold gh-heading small">Financial Revenue Audit</span>
+                                    {% if analytics is defined and analytics.total_payment_records > 0 %}
+                                    <span class="text-success fw-semibold small">Completed: {{ analytics.completed_total }} ({{ analytics.completed_count }})</span>
+                                    {% else %}
+                                    <span class="text-muted small">0.00 (No payments recorded)</span>
+                                    {% endif %}
+                                </div>
+                                {% if analytics is defined and analytics.total_payment_records > 0 %}
+                                <div class="small text-muted mt-1">
+                                    Refunded: <strong>{{ analytics.refunded_total }}</strong> ({{ analytics.refunded_count }}) &bull;
+                                    Pending: <strong>{{ analytics.pending_total }}</strong> ({{ analytics.pending_count }}) &bull;
+                                    Failed: <strong>{{ analytics.failed_count }}</strong>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Settings -->
+                <div id="settings" class="col-12 gh-pd-anchor">
+                    <div class="gh-pd-card">
+                        <form method="POST" action="{{ url_for('admin.update_settings') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <h2 class="h5 fw-bold gh-heading mb-0">System Configuration &amp; Settings</h2>
+                                {% if has_permission(current_user, Permission.MANAGE_SYSTEM_SETTINGS) %}
+                                <button type="submit" class="btn btn-medical-primary btn-sm">
+                                    <i class="bi bi-sliders me-1"></i> Save Changes
+                                </button>
+                                {% else %}
+                                <span class="badge-status badge-status-pending">View Only</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted small mb-3">Global portal parameters configured by Super Administrators:</p>
+                            <div class="row g-3">
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small text-muted mb-1">Default Consultation Duration (Minutes)</label>
+                                    <input type="number" name="default_consultation_duration" min="10" max="120" class="form-control form-control-sm" value="{{ system_settings.default_consultation_duration if system_settings is defined else 30 }}" {{ '' if has_permission(current_user, Permission.MANAGE_SYSTEM_SETTINGS) else 'disabled' }} required>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small text-muted mb-1">Patient Registration Access</label>
+                                    <select name="patient_registration_enabled" class="form-select form-select-sm" {{ '' if has_permission(current_user, Permission.MANAGE_SYSTEM_SETTINGS) else 'disabled' }}>
+                                        <option value="enabled" {{ 'selected' if (system_settings is not defined or system_settings.patient_registration_enabled) else '' }}>Enabled - Public</option>
+                                        <option value="disabled" {{ 'selected' if (system_settings is defined and not system_settings.patient_registration_enabled) else '' }}>Disabled - Admin Only</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label class="form-label small text-muted mb-1">Database Engine Status</label>
+                                    <input type="text" class="form-control form-control-sm" value="{{ db_engine_status if db_engine_status is defined else 'Active' }}" disabled>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small text-muted mb-1">Allowed Appointment Durations (Minutes, comma-separated)</label>
+                                    <input type="text" name="allowed_appointment_durations" class="form-control form-control-sm" value="{{ system_settings.allowed_appointment_durations|join(', ') if system_settings is defined and system_settings.allowed_appointment_durations else '15, 20, 30, 45, 60' }}" {{ '' if has_permission(current_user, Permission.MANAGE_SYSTEM_SETTINGS) else 'disabled' }} required>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label small text-muted mb-1">Allowed Appointment Gaps (Minutes, comma-separated)</label>
+                                    <input type="text" name="allowed_appointment_gaps" class="form-control form-control-sm" value="{{ system_settings.allowed_appointment_gaps|join(', ') if system_settings is defined and system_settings.allowed_appointment_gaps else '0, 5, 10, 15' }}" {{ '' if has_permission(current_user, Permission.MANAGE_SYSTEM_SETTINGS) else 'disabled' }} required>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals (All IDs, Actions, Field Names, CSRF Tokens & RBAC Gates Preserved) -->
+{% if has_permission(current_user, Permission.MANAGE_PATIENTS) %}
+<div class="modal fade" id="addPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.create_patient') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Add Patient</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" name="full_name" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Phone</label>
+                    <input type="text" name="phone" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Date of Birth</label>
+                    <input type="date" name="dob" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select form-select-sm" required>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Initial Password</label>
+                    <input type="password" name="password" class="form-control form-control-sm" minlength="8" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-teal btn-sm">Create Patient</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if has_permission(current_user, Permission.MANAGE_DOCTORS) %}
+<div class="modal fade" id="addDoctorModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.create_doctor') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Add Doctor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Doctor Full Name</label>
+                    <input type="text" name="full_name" maxlength="100" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Doctor Email</label>
+                    <input type="email" name="email" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="department_id" class="form-select form-select-sm" required>
+                        {% for dept in departments %}
+                        <option value="{{ dept.department_id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Qualifications</label>
+                    <input type="text" name="qualifications" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Experience (Years)</label>
+                    <input type="number" name="experience_years" min="0" class="form-control form-control-sm" required>
+                </div>
+                {% if has_permission(current_user, Permission.CHANGE_CONSULTATION_FEES) %}
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Consultation Fee</label>
+                    <input type="number" step="0.01" min="0" name="consultation_fee" class="form-control form-control-sm">
+                </div>
+                {% endif %}
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Initial Password (Optional)</label>
+                    <input type="password" name="initial_password" class="form-control form-control-sm">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Create Doctor</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if has_permission(current_user, Permission.MANAGE_PATIENTS) and patients %}
+{% for pat in patients %}
+<div class="modal fade" id="editPatientModal-{{ pat.patient_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.edit_patient', patient_id=pat.patient_id) }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Edit Patient Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" name="full_name" value="{{ pat.full_name }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Phone</label>
+                    <input type="text" name="phone" value="{{ pat.phone }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Date of Birth</label>
+                    <input type="date" name="dob" value="{{ pat.date_of_birth.isoformat() if pat.date_of_birth else '' }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select form-select-sm" required>
+                        <option value="male" {{ 'selected' if pat.gender=='male' else '' }}>Male</option>
+                        <option value="female" {{ 'selected' if pat.gender=='female' else '' }}>Female</option>
+                        <option value="other" {{ 'selected' if pat.gender=='other' else '' }}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Blood Group</label>
+                    <input type="text" name="blood_group" value="{{ pat.blood_group or '' }}" maxlength="5" class="form-control form-control-sm">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Address</label>
+                    <input type="text" name="address" value="{{ pat.address or '' }}" class="form-control form-control-sm">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-teal btn-sm">Save Patient Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if has_permission(current_user, Permission.MANAGE_DOCTORS) and doctors %}
+{% for doc in doctors %}
+<div class="modal fade" id="editDoctorModal-{{ doc.doctor_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.edit_doctor', doctor_id=doc.doctor_id) }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Edit Doctor Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Doctor Full Name</label>
+                    <input type="text" name="full_name" maxlength="100" value="{{ doc.full_name or '' }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Department</label>
+                    <select name="department_id" class="form-select form-select-sm" required>
+                        {% for dept in departments %}
+                        <option value="{{ dept.department_id }}" {{ 'selected' if dept.department_id==doc.department_id else '' }}>{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Qualifications</label>
+                    <input type="text" name="qualifications" value="{{ doc.qualifications }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Experience (Years)</label>
+                    <input type="number" name="experience_years" min="0" value="{{ doc.experience_years }}" class="form-control form-control-sm" required>
+                </div>
+                {% if has_permission(current_user, Permission.CHANGE_CONSULTATION_FEES) %}
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Consultation Fee</label>
+                    <input type="number" step="0.01" min="0" name="consultation_fee" value="{{ doc.consultation_fee }}" class="form-control form-control-sm">
+                </div>
+                {% endif %}
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Bio</label>
+                    <textarea name="bio" rows="2" class="form-control form-control-sm">{{ doc.bio or '' }}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Save Doctor Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+{% if (has_permission(current_user, Permission.MANAGE_REGULAR_ADMINS) or has_permission(current_user,
+Permission.MANAGE_SUPER_ADMINS)) and admin_accounts %}
+{% for acct in admin_accounts %}
+{% if can_manage_admin_target(current_user, acct) %}
+<div class="modal fade" id="editAdminModal-{{ acct.user_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.edit_admin', target_user_id=acct.user_id) }}"
+            class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Edit Administrator Name</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Admin Full Name</label>
+                    <input type="text" name="admin_full_name" maxlength="100" value="{{ acct.admin_full_name or '' }}" class="form-control form-control-sm" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Save Administrator Name</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% if has_permission(current_user, Permission.MANAGE_REGULAR_ADMINS) or has_permission(current_user, Permission.MANAGE_SUPER_ADMINS) %}
+<div class="modal fade" id="addAdminModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.create_admin') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Provision Administrator</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Admin Full Name</label>
+                    <input type="text" name="admin_full_name" maxlength="100" class="form-control form-control-sm"
+                        required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Email</label>
+                    <input type="email" name="email" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Admin Level</label>
+                    <select name="admin_role" class="form-select form-select-sm" required>
+                        <option value="regular_admin">Regular Admin</option>
+                        {% if has_permission(current_user, Permission.MANAGE_SUPER_ADMINS) %}
+                        <option value="super_admin">Other Super Admin</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Password</label>
+                    <input type="password" name="password" class="form-control form-control-sm" minlength="8" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Create Admin</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if has_permission(current_user, Permission.MANAGE_DEPARTMENTS) %}
+<div class="modal fade" id="addDepartmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.add_department') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Add Clinical Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Department Name</label>
+                    <input type="text" name="name" maxlength="100" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Description (Optional)</label>
+                    <textarea name="description" rows="2" maxlength="1000" class="form-control form-control-sm"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Create Department</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% if departments %}
+{% for dept in departments %}
+<div class="modal fade" id="editDepartmentModal-{{ dept.department_id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('admin.update_department', department_id=dept.department_id) }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Edit Department</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Department Name</label>
+                    <input type="text" name="name" value="{{ dept.name }}" maxlength="100" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Description</label>
+                    <textarea name="description" rows="2" maxlength="1000" class="form-control form-control-sm">{{ dept.description or '' }}</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-primary btn-sm">Save Department</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endif %}
+{% endblock %}

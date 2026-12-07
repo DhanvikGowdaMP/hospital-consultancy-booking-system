@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" fill="none" role="img" aria-labelledby="heroIllustTitle">
+  <title id="heroIllustTitle">Generic Hospital Modern Healthcare Consultation</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="560" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F9F8"/>
+      <stop offset="100%" stop-color="#EAF4F2"/>
+    </linearGradient>
+    <linearGradient id="tealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <filter id="softShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#26352F" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Soft neutral canvas -->
+  <rect width="560" height="440" rx="24" fill="url(#bgGrad)"/>
+
+  <!-- Subtle architectural backdrop shapes -->
+  <circle cx="455" cy="95" r="78" fill="#D5EDE9" opacity="0.65"/>
+  <circle cx="105" cy="355" r="64" fill="#E2ECE9" opacity="0.7"/>
+  <path d="M56 368 H504" stroke="#DCE6E3" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Botanical clinic accent (left) -->
+  <path d="M84 368 V288" stroke="#64748B" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M84 326 C62 320 56 298 68 286 C80 292 86 310 84 326 Z" fill="#0D9488" opacity="0.24"/>
+  <path d="M84 306 C104 298 112 278 100 266 C88 272 82 290 84 306 Z" fill="#0D9488" opacity="0.34"/>
+
+  <!-- Main clinic card / consultation window -->
+  <g filter="url(#softShadow)">
+    <rect x="116" y="54" width="328" height="314" rx="20" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  </g>
+
+  <!-- Window header bar -->
+  <rect x="116" y="54" width="328" height="44" rx="20" fill="#F7F9F8"/>
+  <rect x="116" y="82" width="328" height="16" fill="#F7F9F8"/>
+  <circle cx="144" cy="76" r="5" fill="#CBD5E1"/>
+  <circle cx="162" cy="76" r="5" fill="#CBD5E1"/>
+  <circle cx="180" cy="76" r="5" fill="#0D9488" opacity="0.65"/>
+
+  <!-- Physician figure -->
+  <!-- Subtle halo -->
+  <circle cx="280" cy="194" r="74" fill="#F0FDFA"/>
+  <!-- Shoulders / White medical coat -->
+  <path d="M206 334 C206 278 238 250 280 250 C322 250 354 278 354 334 Z" fill="#F7F9F8" stroke="#CBD5E1" stroke-width="2"/>
+  <!-- Inner teal scrubs V-neck -->
+  <path d="M258 252 L280 296 L302 252 Z" fill="url(#tealGrad)"/>
+  <!-- Coat lapels -->
+  <path d="M258 252 L244 294 L264 302 L276 286" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M302 252 L316 294 L296 302 L284 286" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- Neck & Head -->
+  <rect x="267" y="220" width="26" height="32" rx="12" fill="#EBC3A8"/>
+  <circle cx="280" cy="192" r="34" fill="#F2CEB6"/>
+  <!-- Hair -->
+  <path d="M246 188 C246 164 263 152 282 152 C303 152 315 166 314 188 C306 175 294 171 279 171 C264 171 254 177 246 188 Z" fill="#26352F"/>
+  <!-- Calm facial features -->
+  <circle cx="268" cy="192" r="2.6" fill="#26352F"/>
+  <circle cx="292" cy="192" r="2.6" fill="#26352F"/>
+  <path d="M270 207 C275 212 285 212 290 207" stroke="#26352F" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Stethoscope -->
+  <path d="M252 256 C246 284 252 312 280 314 C308 312 314 284 308 256" stroke="#26352F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <circle cx="280" cy="316" r="7" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"/>
+
+  <!-- Floating Medical Shield Badge (Top Right) -->
+  <g filter="url(#softShadow)">
+    <rect x="374" y="114" width="128" height="68" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  </g>
+  <rect x="388" y="129" width="38" height="38" rx="10" fill="#F0FDFA"/>
+  <path d="M407 137 V159 M396 148 H418" stroke="#0D9488" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="436" y="136" width="52" height="8" rx="4" fill="#26352F"/>
+  <rect x="436" y="151" width="38" height="6" rx="3" fill="#94A3B8"/>
+
+  <!-- Floating Vitals / Care Continuity Card (Bottom Left) -->
+  <g filter="url(#softShadow)">
+    <rect x="58" y="218" width="142" height="78" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  </g>
+  <circle cx="80" cy="240" r="6" fill="#0D9488"/>
+  <rect x="94" y="236" width="68" height="8" rx="4" fill="#26352F"/>
+  <path d="M74 272 H96 L104 258 L114 282 L124 264 L132 272 H182" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

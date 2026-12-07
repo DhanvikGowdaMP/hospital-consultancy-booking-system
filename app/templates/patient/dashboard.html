@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% set total_appointments = (upcoming_appointments|length if upcoming_appointments is defined else 0) + (history_appointments|length if history_appointments is defined else 0) %}
+{% set patient_display_name = patient.full_name if patient and patient.full_name else 'Patient' %}
+{% set patient_initial = (patient_display_name[:1] | upper) if patient_display_name else 'P' %}
+
+<div class="gh-pd-shell">
+    <!-- Mobile & Tablet Quick Navigation (< lg) -->
+    <nav class="gh-pd-mobile-bar d-lg-none" aria-label="Patient dashboard mobile navigation">
+        <a href="#overview" class="gh-pd-mobile-pill active">
+            <i class="bi bi-speedometer2"></i> Overview
+        </a>
+        <a href="#upcoming" class="gh-pd-mobile-pill">
+            <i class="bi bi-calendar2-check"></i> Appointments
+        </a>
+        <a href="#discover-doctors" class="gh-pd-mobile-pill">
+            <i class="bi bi-calendar-plus"></i> Book
+        </a>
+        <a href="#profile" class="gh-pd-mobile-pill">
+            <i class="bi bi-person-badge"></i> Profile
+        </a>
+        <a href="{{ url_for('notifications.inbox') }}" class="gh-pd-mobile-pill">
+            <i class="bi bi-bell"></i> Notifications
+            {% if unread_notifications_count %}
+            <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+            {% endif %}
+        </a>
+        <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0 d-inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="gh-pd-mobile-pill text-danger">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+        </form>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Sidebar (Desktop) -->
+        <aside class="col-12 col-lg-3 d-none d-lg-block">
+            <div class="gh-pd-sidebar sticky-lg-top" style="top: 5.5rem; z-index: 10;">
+                <div class="gh-pd-brand">
+                    <span class="gh-pd-brand-mark">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold gh-heading small">Generic Hospital</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Patient Care Portal</div>
+                    </div>
+                </div>
+
+                <div class="gh-pd-identity">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <div class="gh-pd-avatar">{{ patient_initial }}</div>
+                        <div class="min-w-0">
+                            <div class="fw-bold gh-heading small text-truncate">{{ patient_display_name }}</div>
+                            <div class="text-muted text-truncate" style="font-size: 0.76rem;">
+                                {{ current_user.email if current_user else '' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-uppercase text-muted fw-semibold mb-2 px-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
+                    Patient Navigation
+                </div>
+                <ul class="gh-pd-nav">
+                    <li>
+                        <a href="#overview" class="gh-pd-nav-link active">
+                            <i class="bi bi-speedometer2"></i> Dashboard Overview
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#upcoming" class="gh-pd-nav-link">
+                            <i class="bi bi-calendar2-check"></i> My Appointments
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#discover-doctors" class="gh-pd-nav-link">
+                            <i class="bi bi-calendar-plus"></i> Book Appointment
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#history" class="gh-pd-nav-link">
+                            <i class="bi bi-clock-history"></i> Appointment History
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#profile" class="gh-pd-nav-link">
+                            <i class="bi bi-person-badge"></i> Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('notifications.inbox') }}" class="gh-pd-nav-link justify-content-between">
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <i class="bi bi-bell"></i> Notifications
+                            </span>
+                            {% if unread_notifications_count %}
+                            <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="pt-2 mt-2 border-top">
+                        <form method="POST" action="{{ url_for('auth.logout') }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="gh-pd-nav-link is-logout w-100 border-0 bg-transparent text-start" title="Sign Out">
+                                <i class="bi bi-box-arrow-left"></i> Exit Dashboard (Logout)
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="col-12 col-lg-9 d-flex flex-column gap-4">
+            <!-- 1. Topbar Header -->
+            <div class="gh-pd-topbar">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <h1 class="h4 fw-bold gh-heading mb-0">Welcome, {{ patient_display_name }}</h1>
+                            <span class="badge-status badge-status-confirmed">
+                                <i class="bi bi-shield-check me-1"></i> Patient Portal
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Manage upcoming consultations, discover specialists, and keep your patient profile up to date.
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="#discover-doctors" class="btn btn-medical-teal btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i> Book Appointment
+                        </a>
+                        <a href="#profile" class="btn btn-medical-outline btn-sm">
+                            <i class="bi bi-person me-1"></i> My Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Overview Metric Cards -->
+            <section id="overview" class="gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold gh-heading mb-0">Consultation Overview</h2>
+                    <span class="text-muted small">Live Appointment Summary</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-teal">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ counts.upcoming if counts is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Upcoming Appointments</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-charcoal">
+                                <i class="bi bi-check2-circle"></i>
+                            </div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ counts.completed if counts is defined else 0 }}</div>
+                                <div class="gh-pd-stat-label">Completed Consultations</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-slate">
+                                <i class="bi bi-journal-medical"></i>
+                            </div>
+                            <div>
+                                <div class="gh-pd-stat-value">{{ total_appointments }}</div>
+                                <div class="gh-pd-stat-label">Total Appointments</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="gh-pd-stat">
+                            <div class="gh-pd-stat-icon is-slate">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                            <div>
+                                <div class="small fw-semibold gh-heading">
+                                    {{ counts.pending if counts is defined else 0 }} Pending Requests
+                                </div>
+                                <div class="small text-muted">
+                                    {{ counts.cancelled if counts is defined else 0 }} Cancelled Appointments
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Quick Actions -->
+            <section id="quick-actions" class="gh-pd-card">
+                <h2 class="h5 fw-bold gh-heading mb-3">Quick Actions</h2>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <a href="#discover-doctors" class="gh-pd-action-tile">
+                            <div class="gh-pd-stat-icon is-teal" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                <i class="bi bi-calendar-plus"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small">Book Appointment</div>
+                                <small class="text-muted">Browse open slots</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <a href="#upcoming" class="gh-pd-action-tile">
+                            <div class="gh-pd-stat-icon is-charcoal" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                <i class="bi bi-calendar2-week"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small">Upcoming Visits</div>
+                                <small class="text-muted">Manage schedule</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <a href="#history" class="gh-pd-action-tile">
+                            <div class="gh-pd-stat-icon is-slate" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small">View History</div>
+                                <small class="text-muted">Past consultations</small>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <a href="#profile" class="gh-pd-action-tile">
+                            <div class="gh-pd-stat-icon is-teal" style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                <i class="bi bi-person-gear"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold small">My Profile</div>
+                                <small class="text-muted">Account details</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Upcoming Appointments Overview & Management -->
+            <section id="upcoming" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">Upcoming Appointments</h2>
+                        <small class="text-muted">Active and pending consultation bookings</small>
+                    </div>
+                    <span class="badge-status badge-status-info">{{ upcoming_appointments|length if upcoming_appointments is defined else 0 }} Active</span>
+                </div>
+
+                {% if upcoming_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                                <th>Scheduled Date &amp; Time</th>
+                                <th>Notes</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in upcoming_appointments %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_doctor_name(appt.doctor) }}</div>
+                                    {% if appt.doctor and appt.doctor.user and appt.doctor.user.email %}
+                                    <div class="small text-muted">{{ appt.doctor.user.email }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ appt.doctor.department.name if appt.doctor and appt.doctor.department else '' }}</td>
+                                <td>
+                                    {{ appt.appointment_date.isoformat() }}
+                                    {% set appt_slot = appt.slot or appt.availability %}
+                                    {% if appt_slot %}
+                                    ({{ appt_slot.start_time.strftime('%H:%M') }} - {{ appt_slot.end_time.strftime('%H:%M') }})
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ appt.notes or '—' }}</td>
+                                <td><span class="badge-status badge-status-{{ 'confirmed' if appt.status == 'confirmed' else 'pending' }}">{{ appt.status|capitalize }}</span></td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('patient.cancel_appointment', appointment_id=appt.appointment_id) }}" class="d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state-card">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <h3 class="h6 fw-bold gh-heading mb-1">No Upcoming Appointments Scheduled</h3>
+                    <p class="text-muted small mb-3">
+                        You currently have no scheduled medical consultations. When you book an appointment with our specialists, your confirmed visits will appear here.
+                    </p>
+                    <a href="#discover-doctors" class="btn btn-medical-teal btn-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Browse Available Doctors
+                    </a>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- 5. Doctor Discovery & Slot-Based Booking -->
+            <section id="discover-doctors" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">Find Doctors &amp; Book Consultation</h2>
+                        <small class="text-muted">Browse active specialists and available date-specific slots</small>
+                    </div>
+                    <form method="GET" action="{{ url_for('patient.dashboard') }}" class="d-flex gap-2 align-items-center flex-wrap">
+                        <input type="text" name="q" value="{{ search_query or '' }}" class="form-control form-control-sm"
+                               placeholder="Search doctor or specialty..." style="min-width: 200px;">
+                        <select name="department_id" class="form-select form-select-sm" style="min-width: 180px;">
+                            <option value="">All Departments</option>
+                            {% for dept in departments %}
+                            <option value="{{ dept.department_id }}" {{ 'selected' if selected_dept_id == dept.department_id else '' }}>{{ dept.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-medical-outline btn-sm">Filter</button>
+                    </form>
+                </div>
+
+                {% if doctors_with_slots %}
+                <div class="row g-3">
+                    {% for doc, open_slots in doctors_with_slots %}
+                    <div id="doctor-card-{{ doc.doctor_id }}" class="col-12 col-md-6">
+                        <div class="gh-pd-doc-card {{ 'is-selected border-primary border-2 shadow-sm' if selected_doctor_id == doc.doctor_id else '' }}">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <h3 class="h6 fw-bold gh-heading mb-0">{{ format_doctor_name(doc) }}</h3>
+                                        <small class="gh-text-teal fw-semibold">{{ doc.department.name if doc.department else '' }}</small>
+                                        {% if doc.user and doc.user.email %}
+                                        <div class="small text-muted">{{ doc.user.email }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <span class="badge-status badge-status-confirmed">Fee: {{ doc.consultation_fee }}</span>
+                                </div>
+                                <p class="small text-muted mb-2">
+                                    {{ doc.qualifications }} &bull; {{ doc.experience_years }} yrs exp.
+                                    &bull;
+                                    {% if doc.review_count %}
+                                    <span class="text-warning fw-semibold">&#9733; {{ doc.average_rating }}</span>
+                                    <span class="text-muted">({{ doc.review_count }} review{{ 's' if doc.review_count != 1 else '' }})</span>
+                                    {% else %}
+                                    <span class="text-muted">No reviews yet</span>
+                                    {% endif %}
+                                </p>
+                                {% if doc.bio %}
+                                <p class="small text-muted mb-2">{{ doc.bio }}</p>
+                                {% endif %}
+                            </div>
+                            {% if doc.all_window_slots %}
+                            <div class="mt-2 pt-2 border-top">
+                                <div class="d-flex flex-wrap gap-1 mb-2" aria-label="Slot availability summary">
+                                    {% for item in doc.all_window_slots %}
+                                        <span class="badge {{ 'bg-success-subtle text-success border' if item.status == 'Available' else ('bg-info-subtle text-dark border' if item.status == 'Completed' else 'bg-secondary-subtle text-secondary border') }}">
+                                            {{ item.slot_date.isoformat() }} {{ item.slot.start_time.strftime('%H:%M') }}-{{ item.slot.end_time.strftime('%H:%M') }} &bull; {{ item.status }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if open_slots %}
+                            <form method="POST" action="{{ url_for('patient.book') }}" class="mt-1">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="doctor_id" value="{{ doc.doctor_id }}">
+                                <div class="mb-2">
+                                    <select name="slot_id" class="form-select form-select-sm" required>
+                                        {% for slot in open_slots %}
+                                        <option value="{{ slot.slot_id }}">{{ slot.availability.slot_date.isoformat() }} ({{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <input type="text" name="notes" class="form-control form-control-sm" placeholder="Reason / notes (optional)">
+                                    <button type="submit" class="btn btn-medical-teal btn-sm text-nowrap">Book Slot</button>
+                                </div>
+                            </form>
+                            {% else %}
+                            <div class="small text-muted fst-italic mt-2 pt-2 border-top">No open slots available currently.</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-muted small py-3 text-center">No active specialists match the selected department.</div>
+                {% endif %}
+            </section>
+
+            <!-- 6. Appointment History -->
+            <section id="history" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">Recent Appointment Activity</h2>
+                        <small class="text-muted">Appointment history and completed consultation records</small>
+                    </div>
+                    <span class="badge-status badge-status-info">Consultation History</span>
+                </div>
+                {% if history_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-medical table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                                <th>Notes</th>
+                                <th>Status</th>
+                                <th>Review</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appt in history_appointments %}
+                            <tr>
+                                <td>{{ appt.appointment_date.isoformat() }}</td>
+                                <td>
+                                    <div class="fw-semibold gh-heading">{{ format_doctor_name(appt.doctor) }}</div>
+                                    {% if appt.doctor and appt.doctor.user and appt.doctor.user.email %}
+                                    <div class="small text-muted">{{ appt.doctor.user.email }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ appt.doctor.department.name if appt.doctor and appt.doctor.department else '' }}</td>
+                                <td class="small text-muted">{{ appt.notes or '—' }}</td>
+                                <td><span class="badge-status badge-status-{{ 'info' if appt.status == 'completed' else 'cancelled' }}">{{ appt.status|capitalize }}</span></td>
+                                <td>
+                                    {% if appt.status == 'completed' %}
+                                        {% if appt.review %}
+                                        <span class="badge bg-warning text-dark">&#9733; {{ appt.review.rating }}/5</span>
+                                        {% if appt.review.comment %}
+                                        <div class="small text-muted mt-1">{{ appt.review.comment }}</div>
+                                        {% endif %}
+                                        {% else %}
+                                        <form method="POST" action="{{ url_for('patient.submit_review', appointment_id=appt.appointment_id) }}" class="d-flex flex-wrap gap-1 align-items-center">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <select name="rating" class="form-select form-select-sm" style="width: auto;" required aria-label="Rating">
+                                                <option value="5">5 &#9733;</option>
+                                                <option value="4">4 &#9733;</option>
+                                                <option value="3">3 &#9733;</option>
+                                                <option value="2">2 &#9733;</option>
+                                                <option value="1">1 &#9733;</option>
+                                            </select>
+                                            <input type="text" name="comment" maxlength="1000" class="form-control form-control-sm" style="max-width: 180px;" placeholder="Optional review...">
+                                            <button type="submit" class="btn btn-medical-teal btn-sm">Submit</button>
+                                        </form>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="small text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state-card">
+                    <div class="empty-state-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h3 class="h6 fw-bold gh-heading mb-1">No Recent Consultation Activity Recorded</h3>
+                    <p class="text-muted small mb-0">
+                        Appointment logs, status changes, and consultation summaries will automatically appear here once consultations are conducted.
+                    </p>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- 7. Patient Profile Summary -->
+            <section id="profile" class="gh-pd-card gh-pd-anchor">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h5 fw-bold gh-heading mb-0">My Profile</h2>
+                        <small class="text-muted">Personal details associated with your patient account</small>
+                    </div>
+                    <button type="button" class="btn btn-medical-outline btn-sm" data-bs-toggle="modal" data-bs-target="#editSelfPatientModal">
+                        <i class="bi bi-pencil me-1"></i> Edit Profile
+                    </button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Full Name</label>
+                            <div class="fw-semibold gh-heading">{{ patient.full_name if patient else '' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Email Address</label>
+                            <div class="fw-semibold gh-heading">{{ current_user.email if current_user else '' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Contact Phone</label>
+                            <div class="fw-semibold gh-heading">{{ patient.phone if patient else '' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Date of Birth</label>
+                            <div class="fw-semibold gh-heading">{{ patient.date_of_birth.isoformat() if patient and patient.date_of_birth else '' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Gender</label>
+                            <div class="fw-semibold gh-heading">{{ patient.gender|capitalize if patient else '' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Blood Group</label>
+                            <div class="fw-semibold gh-heading">{{ patient.blood_group or 'Not specified' if patient else 'Not specified' }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="gh-pd-profile-field">
+                            <label class="form-label small text-muted mb-1">Address</label>
+                            <div class="fw-semibold gh-heading">{{ patient.address or 'Not specified' if patient else 'Not specified' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+{% if patient %}
+<div class="modal fade" id="editSelfPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ url_for('patient.edit_profile') }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold gh-heading">Edit My Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body row g-2">
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Full Name</label>
+                    <input type="text" name="full_name" value="{{ patient.full_name }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Phone</label>
+                    <input type="text" name="phone" value="{{ patient.phone }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Date of Birth</label>
+                    <input type="date" name="dob" value="{{ patient.date_of_birth.isoformat() if patient.date_of_birth else '' }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select form-select-sm" required>
+                        <option value="male" {{ 'selected' if patient.gender == 'male' else '' }}>Male</option>
+                        <option value="female" {{ 'selected' if patient.gender == 'female' else '' }}>Female</option>
+                        <option value="other" {{ 'selected' if patient.gender == 'other' else '' }}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Blood Group</label>
+                    <input type="text" name="blood_group" value="{{ patient.blood_group or '' }}" maxlength="5" class="form-control form-control-sm">
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Address</label>
+                    <input type="text" name="address" value="{{ patient.address or '' }}" class="form-control form-control-sm">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-medical-teal btn-sm">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

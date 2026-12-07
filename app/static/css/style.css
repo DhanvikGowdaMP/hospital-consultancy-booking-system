@@ -1,0 +1,1432 @@
+/* ==========================================================================
+   Generic Hospital – Modern Professional Healthcare Design System
+   Palette: Charcoal Green (#26352F), Medical Teal (#0D9488),
+            Slate Grey (#64748B), Soft Neutral (#F7F9F8), White (#FFFFFF)
+   ========================================================================== */
+
+:root {
+    /* Brand Colors */
+    --med-primary: #26352F;          /* Dark Charcoal Green */
+    --med-primary-hover: #1b2722;
+    --med-primary-light: #e7edea;
+
+    --med-teal: #0D9488;             /* Medical Teal Accent */
+    --med-teal-hover: #0f766e;
+    --med-teal-light: #f0fdfa;
+
+    --med-accent: #0D9488;
+
+    /* Neutrals & Surfaces */
+    --med-bg: #F7F9F8;               /* Soft Neutral Background */
+    --med-surface: #FFFFFF;          /* Pure White Card/Surface */
+    --med-surface-subtle: #eff3f1;   /* Subtle Neutral Tint */
+    --med-border: #dde4e0;           /* Crisp Neutral Border */
+    --med-text-main: #26352F;        /* Charcoal Headings */
+    --med-text-body: #334155;        /* Body Copy */
+    --med-text-muted: #64748B;       /* Slate Grey Captions */
+
+    /* Status & Clinical Indicators */
+    --med-status-confirmed: #0D9488;
+    --med-status-pending: #d97706;
+    --med-status-cancelled: #dc2626;
+    --med-status-info: #26352F;
+
+    /* Typography & Sizing */
+    --med-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --med-radius-sm: 8px;
+    --med-radius-md: 12px;
+    --med-radius-lg: 18px;
+    --med-shadow-sm: 0 1px 3px rgba(38, 53, 47, 0.06);
+    --med-shadow-md: 0 6px 20px rgba(38, 53, 47, 0.07);
+    --med-shadow-lg: 0 12px 28px rgba(38, 53, 47, 0.1);
+}
+
+/* Base Styling */
+body {
+    background-color: var(--med-bg);
+    color: var(--med-text-body);
+    font-family: var(--med-font-sans);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--med-text-main);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+/* Override Bootstrap bright-blue utility defaults with Charcoal & Teal tokens */
+.text-primary {
+    color: var(--med-primary) !important;
+}
+
+.text-teal,
+.gh-text-teal {
+    color: var(--med-teal) !important;
+}
+
+.gh-heading {
+    color: var(--med-text-main);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+.border-primary {
+    border-color: var(--med-teal) !important;
+}
+
+a {
+    color: var(--med-primary);
+    text-decoration: none;
+    transition: color 0.2s ease-in-out;
+}
+
+a:hover {
+    color: var(--med-teal);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--med-border);
+    border-radius: var(--med-radius-sm);
+    color: var(--med-text-main);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--med-teal);
+    box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+}
+
+/* ==========================================================================
+   Header & Navigation
+   ========================================================================== */
+
+/* Utility Top Bar */
+.med-topbar {
+    background-color: var(--med-surface);
+    border-bottom: 1px solid var(--med-border);
+    font-size: 0.875rem;
+    color: var(--med-text-muted);
+}
+
+.med-topbar a {
+    color: var(--med-text-muted);
+}
+
+.med-topbar a:hover {
+    color: var(--med-primary);
+}
+
+/* Main Navbar */
+.med-navbar {
+    background-color: var(--med-surface);
+    border-bottom: 1px solid var(--med-border);
+    box-shadow: var(--med-shadow-sm);
+}
+
+.med-navbar .navbar-brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--med-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.med-navbar .navbar-brand .brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+    border-radius: var(--med-radius-sm);
+    font-size: 1.25rem;
+}
+
+.med-navbar .nav-link {
+    font-weight: 500;
+    color: var(--med-text-body);
+    padding: 0.5rem 1rem;
+    border-radius: var(--med-radius-sm);
+    transition: all 0.2s ease-in-out;
+}
+
+.med-navbar .nav-link:hover,
+.med-navbar .nav-link.active {
+    color: var(--med-primary);
+    background-color: var(--med-primary-light);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+.btn-medical-primary {
+    background-color: var(--med-primary);
+    border-color: var(--med-primary);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    padding: 0.5rem 1.25rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-medical-primary:hover,
+.btn-medical-primary:focus {
+    background-color: var(--med-primary-hover);
+    border-color: var(--med-primary-hover);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(13, 71, 161, 0.25);
+}
+
+.btn-medical-teal {
+    background-color: var(--med-teal);
+    border-color: var(--med-teal);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    padding: 0.5rem 1.25rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-medical-teal:hover,
+.btn-medical-teal:focus {
+    background-color: var(--med-teal-hover);
+    border-color: var(--med-teal-hover);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+}
+
+.btn-medical-outline {
+    background-color: transparent;
+    border: 1px solid var(--med-primary);
+    color: var(--med-primary);
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    padding: 0.5rem 1.25rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-medical-outline:hover,
+.btn-medical-outline:focus {
+    background-color: var(--med-primary);
+    color: #ffffff;
+}
+
+.btn-medical-outline-teal {
+    background-color: transparent;
+    border: 1px solid var(--med-teal);
+    color: var(--med-teal);
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    padding: 0.5rem 1.25rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-medical-outline-teal:hover,
+.btn-medical-outline-teal:focus {
+    background-color: var(--med-teal);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Cards & Layout Components
+   ========================================================================== */
+
+.card-medical {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    box-shadow: var(--med-shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-medical:hover {
+    box-shadow: var(--med-shadow-lg);
+}
+
+.card-medical-header {
+    background-color: var(--med-surface);
+    border-bottom: 1px solid var(--med-border);
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+}
+
+/* Metrics & Stat Cards (suitable for Patient/Doctor/Admin Dashboards) */
+.stat-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: var(--med-shadow-sm);
+}
+
+.stat-card .stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--med-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-card .stat-icon.primary {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+.stat-card .stat-icon.teal {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+}
+
+.stat-card .stat-icon.warning {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.stat-card .stat-icon.success {
+    background-color: #d1fae5;
+    color: #059669;
+}
+
+.stat-card .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--med-text-main);
+    line-height: 1.2;
+}
+
+.stat-card .stat-label {
+    font-size: 0.875rem;
+    color: var(--med-text-muted);
+}
+
+/* ==========================================================================
+   Badges & Status Tags
+   ========================================================================== */
+
+.badge-status {
+    padding: 0.35em 0.65em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 50rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.badge-status-confirmed {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-status-cancelled {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-status-info {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+/* ==========================================================================
+   Dashboard Table & Utility Classes
+   ========================================================================== */
+
+.table-medical {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    overflow: hidden;
+}
+
+.table-medical thead {
+    background-color: var(--med-surface-subtle);
+    color: var(--med-text-main);
+}
+
+.table-medical th {
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--med-border);
+}
+
+.table-medical td {
+    vertical-align: middle;
+    color: var(--med-text-body);
+}
+
+/* ==========================================================================
+   Workflow & Step Cards (P2.2)
+   ========================================================================== */
+
+.step-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.5rem;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+}
+
+.step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Department Cards (P2.2) */
+.dept-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.25rem;
+    height: 100%;
+    transition: all 0.2s ease-in-out;
+}
+
+.dept-card:hover {
+    border-color: var(--med-teal);
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+}
+
+.dept-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--med-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+    margin-bottom: 0.75rem;
+}
+
+/* Portal Role Icons (P2.3) */
+.portal-role-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--med-radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+}
+
+.portal-role-icon.teal {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+}
+
+.portal-role-icon.primary {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+.portal-role-icon.dark {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+/* Patient Dashboard Scoped Styles (P2.4) */
+.dashboard-sidebar {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.25rem;
+}
+
+.dashboard-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.dashboard-nav-item .dashboard-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: var(--med-radius-sm);
+    color: var(--med-text-body);
+    font-weight: 500;
+    font-size: 0.875rem;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+}
+
+.dashboard-nav-item .dashboard-nav-link:hover,
+.dashboard-nav-item .dashboard-nav-link.active {
+    color: var(--med-primary);
+    background-color: var(--med-primary-light);
+}
+
+.dashboard-nav-item .dashboard-nav-link.logout-link {
+    color: var(--med-text-muted);
+}
+
+.dashboard-nav-item .dashboard-nav-link.logout-link:hover {
+    color: var(--med-status-cancelled);
+    background-color: #fee2e2;
+}
+
+.avatar-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+}
+
+.empty-state-card {
+    background-color: var(--med-surface);
+    border: 1px dashed var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+}
+
+.empty-state-icon {
+    font-size: 2.5rem;
+    color: var(--med-text-muted);
+    margin-bottom: 0.75rem;
+}
+
+.action-tile {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s ease-in-out;
+    text-decoration: none;
+    color: var(--med-text-body);
+}
+
+.action-tile:hover {
+    border-color: var(--med-teal);
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+    color: var(--med-primary);
+}
+
+.action-tile-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--med-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Doctor Dashboard Scoped Styles (P2.5) */
+.availability-day-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-sm);
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.slot-badge-preview {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+    border: 1px solid rgba(13, 148, 136, 0.2);
+}
+
+.slot-badge-unavailable {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: var(--med-radius-sm);
+    background-color: var(--med-surface-subtle);
+    color: var(--med-text-muted);
+    border: 1px solid var(--med-border);
+}
+
+/* Admin Dashboard Scoped Styles (P2.6) */
+.permission-table th,
+.permission-table td {
+    vertical-align: middle;
+    font-size: 0.8125rem;
+}
+
+.permission-badge-yes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 50rem;
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.permission-badge-no {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 50rem;
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.permission-badge-proposed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 50rem;
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px dashed #d97706;
+}
+
+.hierarchy-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.25rem;
+    height: 100%;
+    transition: all 0.2s ease-in-out;
+}
+
+.hierarchy-card:hover {
+    border-color: var(--med-primary);
+    box-shadow: var(--med-shadow-md);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.med-footer {
+    background-color: var(--med-surface);
+    border-top: 1px solid var(--med-border);
+    color: var(--med-text-body);
+    font-size: 0.9rem;
+}
+
+.med-footer h6 {
+    color: var(--med-text-main);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.med-footer a {
+    color: var(--med-text-muted);
+}
+
+.med-footer a:hover {
+    color: var(--med-primary);
+}
+
+.med-footer .footer-bottom {
+    border-top: 1px solid var(--med-border);
+    color: var(--med-text-muted);
+    font-size: 0.8125rem;
+}
+
+/* ==========================================================================
+   Accessibility & Responsive UI Enhancements (P2.7)
+   ========================================================================== */
+
+/* Skip Link */
+.skip-link {
+    position: absolute;
+    top: -120px;
+    left: 1rem;
+    background-color: var(--med-primary);
+    color: #ffffff !important;
+    padding: 0.6rem 1.2rem;
+    border-radius: var(--med-radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    z-index: 99999;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transition: top 0.2s ease-in-out;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+    top: 1rem;
+    outline: 3px solid var(--med-teal);
+    outline-offset: 2px;
+}
+
+/* High-Contrast Accessible Focus Indicators */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.dashboard-nav-link:focus-visible {
+    outline: 2px solid var(--med-teal);
+    outline-offset: 2px;
+}
+
+/* Mobile Responsive Touch Ergonomics */
+@media (max-width: 767.98px) {
+    .table .btn-sm {
+        min-height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.25rem 0.6rem !important;
+        margin-top: 0.15rem;
+        margin-bottom: 0.15rem;
+    }
+
+    .med-navbar .btn-sm {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+
+/* Subtle Horizontal Scrolling Indicator for Responsive Tables */
+.table-responsive {
+    border-radius: var(--med-radius-md);
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 991.98px) {
+    .table-responsive {
+        border: 1px solid var(--med-border);
+        box-shadow: inset -6px 0 8px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    .med-navbar .navbar-collapse {
+        padding-top: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .med-navbar .navbar-nav .nav-link {
+        padding: 0.6rem 0.85rem;
+    }
+}
+
+/* ==========================================================================
+   Phase 4 Homepage Modernization (Scoped Styles)
+   ========================================================================== */
+
+html {
+    scroll-behavior: smooth;
+}
+
+#process,
+#benefits {
+    scroll-margin-top: 88px;
+}
+
+.hero-modern {
+    background: linear-gradient(135deg, var(--med-surface) 0%, var(--med-bg) 55%, var(--med-teal-light) 100%);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-lg);
+    box-shadow: var(--med-shadow-md);
+    padding: 2.25rem 1.25rem;
+}
+
+.hero-modern .hero-title {
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.hero-modern .hero-lead {
+    max-width: 660px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+    .hero-modern {
+        padding: 3.5rem 2.5rem;
+    }
+}
+
+.home-section {
+    padding: 3rem 0;
+    border-top: 1px solid var(--med-border);
+}
+
+.home-section-subtitle {
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.step-card {
+    box-shadow: var(--med-shadow-sm);
+}
+
+.step-card:hover {
+    border-color: var(--med-primary);
+}
+
+.step-badge {
+    background: linear-gradient(135deg, var(--med-teal-light) 0%, #ccfbf1 100%);
+    color: var(--med-teal);
+    border: 1px solid rgba(13, 148, 136, 0.2);
+}
+
+/* Auth & Notification Shell Components (Phase A) */
+.gh-auth-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-lg);
+    box-shadow: var(--med-shadow-md);
+}
+
+.gh-notif-item {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1rem 1.25rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gh-notif-item.is-unread {
+    background-color: var(--med-teal-light);
+    border-left: 4px solid var(--med-teal);
+}
+
+.benefit-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 1.5rem;
+    height: 100%;
+    box-shadow: var(--med-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.benefit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+    border-color: var(--med-teal);
+}
+
+.benefit-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--med-radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.benefit-icon.primary {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+.benefit-icon.teal {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal);
+}
+
+/* ==========================================================================
+   Phase B: Public Homepage Modernization (Scoped .gh-home-* / .gh-hero*)
+   ========================================================================== */
+.gh-hero-wrap {
+    padding: 1.5rem 0 2.5rem;
+}
+
+.gh-hero {
+    background: linear-gradient(135deg, var(--med-surface) 0%, var(--med-bg) 62%, var(--med-teal-light) 100%);
+    border: 1px solid var(--med-border);
+    border-radius: 20px;
+    box-shadow: var(--med-shadow-md);
+    padding: 2rem 1.35rem;
+}
+
+@media (min-width: 768px) {
+    .gh-hero {
+        padding: 3rem 2.5rem;
+    }
+}
+
+@media (min-width: 992px) {
+    .gh-hero {
+        padding: 3.5rem 3.25rem;
+    }
+}
+
+.gh-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.gh-hero-title {
+    color: var(--med-primary);
+    font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.gh-hero-lead {
+    color: var(--med-secondary);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    max-width: 56ch;
+}
+
+.gh-hero-status-bar {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: var(--med-radius-md);
+    padding: 0.75rem 1rem;
+    color: var(--med-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    box-shadow: var(--med-shadow-sm);
+    max-width: 56ch;
+}
+
+.gh-hero-media {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 18px;
+    padding: 0.75rem;
+    box-shadow: var(--med-shadow-md);
+}
+
+.gh-hero-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.gh-home-section {
+    padding: 3.5rem 0;
+    border-top: 1px solid var(--med-border);
+}
+
+.gh-section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    border: 1px solid rgba(13, 148, 136, 0.2);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.gh-home-subtitle {
+    color: var(--med-secondary);
+    max-width: 60ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.65;
+}
+
+.gh-step-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 16px;
+    padding: 1.65rem;
+    height: 100%;
+    box-shadow: var(--med-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gh-step-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+    border-color: var(--med-teal);
+}
+
+.gh-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.1rem;
+}
+
+.gh-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 0.6rem;
+    border-radius: 10px;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    border: 1px solid rgba(13, 148, 136, 0.22);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.gh-step-icon {
+    font-size: 1.25rem;
+    color: var(--med-secondary);
+}
+
+.gh-benefit-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 16px;
+    padding: 1.65rem;
+    height: 100%;
+    box-shadow: var(--med-shadow-sm);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gh-benefit-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--med-shadow-md);
+    border-color: var(--med-teal);
+}
+
+.gh-benefit-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    margin-bottom: 1.1rem;
+}
+
+.gh-benefit-icon.is-charcoal {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+.gh-benefit-icon.is-teal {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+}
+
+/* ==========================================================================
+   Phase C: Patient Dashboard Modernization (Scoped .gh-pd-*)
+   ========================================================================== */
+.gh-pd-shell {
+    padding: 1.5rem 0 2.5rem;
+}
+
+.gh-pd-sidebar {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 18px;
+    padding: 1.35rem;
+    box-shadow: var(--med-shadow-sm);
+}
+
+.gh-pd-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--med-border);
+}
+
+.gh-pd-brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.gh-pd-identity {
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    margin-bottom: 1rem;
+}
+
+.gh-pd-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--med-primary);
+    color: var(--med-surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.gh-pd-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.gh-pd-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    color: var(--med-secondary);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.gh-pd-nav-link:hover,
+.gh-pd-nav-link.active {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    font-weight: 600;
+}
+
+.gh-pd-nav-link.is-logout:hover {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.gh-pd-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.6rem 0.75rem;
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 14px;
+    box-shadow: var(--med-shadow-sm);
+    margin-bottom: 1rem;
+}
+
+.gh-pd-mobile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background-color: var(--med-bg);
+    color: var(--med-primary);
+    border: 1px solid var(--med-border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gh-pd-mobile-pill:hover,
+.gh-pd-mobile-pill.active {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    border-color: rgba(13, 148, 136, 0.3);
+}
+
+.gh-pd-topbar {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--med-shadow-sm);
+}
+
+.gh-pd-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: var(--med-shadow-sm);
+}
+
+.gh-pd-stat {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    height: 100%;
+    box-shadow: var(--med-shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gh-pd-stat:hover {
+    border-color: var(--med-teal);
+    box-shadow: var(--med-shadow-md);
+}
+
+.gh-pd-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.gh-pd-stat-icon.is-teal {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+}
+
+.gh-pd-stat-icon.is-charcoal {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+}
+
+.gh-pd-stat-icon.is-slate {
+    background-color: #f1f5f9;
+    color: var(--med-secondary);
+}
+
+.gh-pd-stat-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--med-primary);
+    line-height: 1.1;
+}
+
+.gh-pd-stat-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--med-secondary);
+}
+
+.gh-pd-action-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border-radius: 14px;
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    color: var(--med-primary);
+    text-decoration: none;
+    height: 100%;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.gh-pd-action-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--med-teal);
+    background-color: var(--med-surface);
+    color: var(--med-primary);
+}
+
+.gh-pd-doc-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gh-pd-doc-card:hover {
+    border-color: var(--med-teal);
+    box-shadow: var(--med-shadow-sm);
+}
+
+.gh-pd-doc-card.is-selected {
+    border-color: var(--med-teal);
+    border-width: 2px;
+    box-shadow: var(--med-shadow-md);
+}
+
+.gh-pd-profile-field {
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    height: 100%;
+}
+
+.gh-pd-anchor {
+    scroll-margin-top: 88px;
+}
+
+/* ==========================================================================
+   Phase D: Doctor Dashboard Modernization (Scoped .gh-dd-*)
+   ========================================================================== */
+.gh-slot-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: 1px solid var(--med-border);
+}
+
+.gh-slot-chip.is-available {
+    background-color: var(--med-teal-light);
+    color: var(--med-teal-dark);
+    border-color: rgba(13, 148, 136, 0.28);
+}
+
+.gh-slot-chip.is-booked {
+    background-color: #fef3c7;
+    color: #92400e;
+    border-color: #fde68a;
+}
+
+.gh-slot-chip.is-completed {
+    background-color: var(--med-primary-light);
+    color: var(--med-primary);
+    border-color: rgba(38, 53, 47, 0.2);
+}
+
+.gh-slot-chip.is-inactive {
+    background-color: #f1f5f9;
+    color: var(--med-secondary);
+    border-color: #e2e8f0;
+}
+
+.gh-dd-review-card {
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+}
+
+/* ==========================================================================
+   Phase E: Admin Dashboard Modernization (Scoped .gh-ad-*)
+   ========================================================================== */
+.gh-ad-callout {
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    border-left: 3px solid var(--med-teal);
+    border-radius: 10px;
+    padding: 0.7rem 0.95rem;
+    color: var(--med-secondary);
+    font-size: 0.85rem;
+}
+
+.gh-ad-hierarchy-card {
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    height: 100%;
+    box-shadow: var(--med-shadow-sm);
+}
+
+.gh-ad-hierarchy-card.is-dsa {
+    border-top: 3px solid var(--med-primary);
+}
+
+.gh-ad-hierarchy-card.is-sa {
+    border-top: 3px solid var(--med-teal);
+}
+
+.gh-ad-hierarchy-card.is-ra {
+    border-top: 3px solid var(--med-secondary);
+}
+
+.gh-ad-analytics-item {
+    background-color: var(--med-bg);
+    border: 1px solid var(--med-border);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+}
+
+.gh-ad-dept-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 8px;
+    background-color: var(--med-surface);
+    border: 1px solid var(--med-border);
+    font-size: 0.78rem;
+    color: var(--med-primary);
+}

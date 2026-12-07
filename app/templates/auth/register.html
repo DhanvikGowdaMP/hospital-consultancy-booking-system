@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration - Generic Hospital{% endblock %}
+
+{% block content %}
+<div class="py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <!-- Navigation Breadcrumb -->
+            <div class="mb-3">
+                <a href="{{ url_for('auth.portal_select') }}" class="text-muted small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Portal Selection
+                </a>
+            </div>
+
+            <!-- Registration Card -->
+            <div class="gh-auth-card p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    <span class="badge-status badge-status-confirmed mb-2">
+                        <i class="bi bi-person-plus"></i> Patient Account
+                    </span>
+                    <h1 class="h3 fw-bold gh-heading mb-1">Create Patient Profile</h1>
+                    <p class="text-muted small mb-0">
+                        Register to schedule hospital consultations and manage your healthcare records.
+                    </p>
+                </div>
+
+                <!-- Registration Form -->
+                <form id="patientRegistrationForm" method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <!-- Section: Personal Information -->
+                    <h6 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+                        <i class="bi bi-person me-1"></i> Personal Information
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Full Name -->
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" 
+                                   placeholder="First and Last Name" required autocomplete="name">
+                            <div class="invalid-feedback small">Please provide your full name.</div>
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="col-md-6">
+                            <label for="email" class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="name@example.com" required autocomplete="email">
+                            <div class="invalid-feedback small">Please provide a valid email address.</div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label small fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   placeholder="e.g. +1 234 567 8900" required autocomplete="tel">
+                            <div class="invalid-feedback small">Please provide your contact phone number.</div>
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="col-md-6">
+                            <label for="dob" class="form-label small fw-semibold">Date of Birth <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="dob" name="dob" required>
+                            <div class="invalid-feedback small">Please select your date of birth.</div>
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label small fw-semibold">Gender <span class="text-danger">*</span></label>
+                            <select class="form-select" id="gender" name="gender" required>
+                                <option value="" selected disabled>Select Gender</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <div class="invalid-feedback small">Please select your gender.</div>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-md-6">
+                            <label for="address" class="form-label small fw-semibold">Residential Address</label>
+                            <input type="text" class="form-control" id="address" name="address" 
+                                   placeholder="Street, City, Postal Code" autocomplete="street-address">
+                        </div>
+                    </div>
+
+                    <!-- Section: Security & Credentials -->
+                    <h6 class="fw-bold text-primary mb-3 pb-2 border-bottom">
+                        <i class="bi bi-shield-lock me-1"></i> Security Credentials
+                    </h6>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Password -->
+                        <div class="col-md-6">
+                            <label for="reg_password" class="form-label small fw-semibold">Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="reg_password" name="password" 
+                                       placeholder="Minimum 8 characters" minlength="8" required autocomplete="new-password">
+                                <button type="button" class="btn btn-outline-secondary password-toggle-btn" 
+                                        data-target="reg_password" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback small" id="passwordFeedback">Password must be at least 8 characters.</div>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label small fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" 
+                                       placeholder="Re-enter password" required autocomplete="new-password">
+                                <button type="button" class="btn btn-outline-secondary password-toggle-btn" 
+                                        data-target="confirm_password" aria-label="Toggle confirm password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback small" id="confirmPasswordFeedback">Passwords do not match.</div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Terms & Conditions -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                            <label class="form-check-label small text-muted" for="terms">
+                                I agree to the Generic Hospital <a href="#" class="text-teal">Terms of Service</a> and <a href="#" class="text-teal">Privacy Policy</a>.
+                            </label>
+                            <div class="invalid-feedback small">You must accept the terms to proceed.</div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-medical-teal btn-lg fs-6">
+                            <i class="bi bi-person-check me-1"></i> Register as Patient
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Login Redirect Link -->
+                <div class="text-center pt-3 border-top">
+                    <p class="small text-muted mb-0">
+                        Already have an account? 
+                        <a href="{{ url_for('auth.login', role='patient') }}" class="fw-semibold text-primary">Log in here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

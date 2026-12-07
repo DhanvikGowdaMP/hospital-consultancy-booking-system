@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="py-3 py-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h4 fw-bold gh-heading mb-1">
+                <i class="bi bi-bell me-2 gh-text-teal"></i>Notification Inbox
+            </h1>
+            <p class="text-muted small mb-0">
+                Unread: <strong>{{ unread_count }}</strong>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if unread_count > 0 %}
+            <form method="POST" action="{{ url_for('notifications.mark_all_read') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('notifications.inbox') }}">
+                <button type="submit" class="btn btn-medical-teal btn-sm">
+                    <i class="bi bi-check2-all me-1"></i> Mark All Read
+                </button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for(current_user.role + '.dashboard') }}" class="btn btn-medical-outline btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    {% if notifications %}
+    <div class="d-flex flex-column gap-2">
+        {% for item in notifications %}
+        <div class="gh-notif-item d-flex flex-wrap justify-content-between align-items-start gap-3 {% if not item.is_read %}is-unread{% endif %}">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="fw-semibold gh-heading">{{ item.title }}</span>
+                    {% if not item.is_read %}
+                    <span class="badge-status badge-status-confirmed">Unread</span>
+                    {% else %}
+                    <span class="badge-status badge-status-info">Read</span>
+                    {% endif %}
+                </div>
+                <p class="mb-1 small text-body">{{ item.message }}</p>
+                <div class="text-muted" style="font-size: 0.78rem;">
+                    {{ item.created_at.strftime('%Y-%m-%d %H:%M UTC') if item.created_at else '' }}
+                </div>
+            </div>
+            {% if not item.is_read %}
+            <form method="POST" action="{{ url_for('notifications.mark_read', notification_id=item.notification_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="next" value="{{ url_for('notifications.inbox') }}">
+                <button type="submit" class="btn btn-medical-outline-teal btn-sm">
+                    Mark Read
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-card">
+        <div class="empty-state-icon"><i class="bi bi-bell-slash"></i></div>
+        <p class="text-muted mb-0">You have no notifications yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

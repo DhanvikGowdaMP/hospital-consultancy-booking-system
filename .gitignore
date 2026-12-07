@@ -1,0 +1,36 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs and OS files
+logs/
+instance/system_settings.json
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Database backups
+backups/
+*.sql
+
+Hospital-Consultancy-Booking-System/

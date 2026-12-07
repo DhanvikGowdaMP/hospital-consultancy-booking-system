@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Generic Hospital – Online Hospital Consultancy &amp; Appointment Booking System{% endblock %}
+
+{% block content %}
+<!-- ==========================================================================
+     1. Asymmetric Hero Section
+     ========================================================================== -->
+<section class="gh-hero-wrap">
+    <div class="gh-hero">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-12 col-lg-7">
+                <span class="gh-hero-eyebrow mb-3">
+                    <i class="bi bi-shield-check"></i> System Status: {{ status }}
+                </span>
+                <h1 class="gh-hero-title mb-3">
+                    Modern Healthcare, Seamless Appointments
+                </h1>
+                <p class="gh-hero-lead mb-4">
+                    Welcome to Generic Hospital – Online Hospital Consultancy &amp; Appointment Booking System. A unified platform connecting patients with specialized medical departments and qualified doctors for hassle-free consultation scheduling.
+                </p>
+                <div class="gh-hero-status-bar" role="alert">
+                    <i class="bi bi-info-circle gh-text-teal mt-1 flex-shrink-0"></i>
+                    <span>{{ message }}</span>
+                </div>
+            </div>
+            <div class="col-12 col-lg-5">
+                <div class="gh-hero-media">
+                    <img
+                        src="{{ url_for('static', filename='images/hero-healthcare.svg') }}"
+                        alt="Generic Hospital physician consultation illustration"
+                        class="img-fluid gh-hero-img"
+                        width="560"
+                        height="440"
+                    >
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     2. Appointment Process Section (6 Steps Preserved)
+     ========================================================================== -->
+<section id="process" class="gh-home-section">
+    <div class="text-center mb-4 mb-md-5">
+        <span class="gh-section-eyebrow mb-2">
+            <i class="bi bi-arrow-repeat"></i> Simple Workflow
+        </span>
+        <h2 class="h3 fw-bold gh-heading mb-2">How It Works: Appointment Process</h2>
+        <p class="gh-home-subtitle mb-0">
+            Our structured 6-step appointment booking workflow is designed for speed, clarity, and peace of mind.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Step 1 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">01</span>
+                    <i class="bi bi-person-check gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Register or Log In</h3>
+                <p class="text-muted small mb-0">
+                    Create your patient account or sign in securely to access personalized booking and consultation features.
+                </p>
+            </article>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">02</span>
+                    <i class="bi bi-hospital gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Select a Department</h3>
+                <p class="text-muted small mb-0">
+                    Choose from one of our seven specialized medical departments based on your healthcare requirements.
+                </p>
+            </article>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">03</span>
+                    <i class="bi bi-person-badge gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Choose a Doctor</h3>
+                <p class="text-muted small mb-0">
+                    Review certified practitioners in your selected department and select your preferred consultant.
+                </p>
+            </article>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">04</span>
+                    <i class="bi bi-calendar-week gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Check Available Slots</h3>
+                <p class="text-muted small mb-0">
+                    Inspect the doctor's consultation calendar and choose a date and time slot convenient for you.
+                </p>
+            </article>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">05</span>
+                    <i class="bi bi-send-check gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Request Appointment</h3>
+                <p class="text-muted small mb-0">
+                    Submit your appointment details with reason for consultation and confirm your booking request.
+                </p>
+            </article>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="gh-step-card">
+                <div class="gh-step-top">
+                    <span class="gh-step-num">06</span>
+                    <i class="bi bi-clipboard2-pulse gh-step-icon" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Track Appointment Status</h3>
+                <p class="text-muted small mb-0">
+                    Follow real-time status updates (confirmed, pending, completed) conveniently from your patient portal.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================================================
+     3. Patient Benefits Section (4 Benefits Preserved)
+     ========================================================================== -->
+<section id="benefits" class="gh-home-section">
+    <div class="text-center mb-4 mb-md-5">
+        <span class="gh-section-eyebrow mb-2">
+            <i class="bi bi-star"></i> Patient Experience
+        </span>
+        <h2 class="h3 fw-bold gh-heading mb-2">Patient Benefits &amp; Features</h2>
+        <p class="gh-home-subtitle mb-0">
+            Experience an organized digital healthcare portal built around patient convenience and clarity.
+        </p>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        <!-- Benefit 1 -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="gh-benefit-card">
+                <div class="gh-benefit-icon is-charcoal">
+                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Appointment Management</h3>
+                <p class="text-muted small mb-0">
+                    Schedule, reschedule, or cancel consultation sessions effortlessly from your personal dashboard.
+                </p>
+            </article>
+        </div>
+
+        <!-- Benefit 2 -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="gh-benefit-card">
+                <div class="gh-benefit-icon is-teal">
+                    <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Doctor Information</h3>
+                <p class="text-muted small mb-0">
+                    Review department affiliations, consultation schedules, and available session slots before booking.
+                </p>
+            </article>
+        </div>
+
+        <!-- Benefit 3 -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="gh-benefit-card">
+                <div class="gh-benefit-icon is-charcoal">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Booking History</h3>
+                <p class="text-muted small mb-0">
+                    Access a complete chronological log of all your past consultations and upcoming scheduled visits.
+                </p>
+            </article>
+        </div>
+
+        <!-- Benefit 4 -->
+        <div class="col-12 col-md-6 col-lg-3">
+            <article class="gh-benefit-card">
+                <div class="gh-benefit-icon is-teal">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i>
+                </div>
+                <h3 class="h5 fw-bold gh-heading mb-2">Organized Records</h3>
+                <p class="text-muted small mb-0">
+                    Keep your consultation summaries, doctor appointment notes, and visit histories neatly organized.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

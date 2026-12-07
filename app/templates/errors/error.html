@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ status_code }} &ndash; {{ error_title }} | Generic Hospital{% endblock %}
+
+{% block content %}
+<div class="py-4 py-md-5">
+    <div class="gh-auth-card p-4 p-md-5 text-center mx-auto" style="max-width: 580px;">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                  style="width: 72px; height: 72px; background-color: {{ icon_bg }}; color: {{ icon_color }}; font-size: 2rem;"
+                  aria-hidden="true">
+                <i class="bi {{ icon_class }}"></i>
+            </span>
+        </div>
+
+        <div class="mb-2">
+            <span class="badge-status badge-status-info">HTTP {{ status_code }}</span>
+        </div>
+
+        <h1 class="h3 fw-bold gh-heading mb-3">{{ error_title }}</h1>
+
+        <p class="text-secondary mb-4">{{ error_message }}</p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            {% if current_user %}
+            <a href="{{ url_for(current_user.role + '.dashboard') }}" class="btn btn-medical-teal">
+                <i class="bi bi-speedometer2 me-1"></i> Return to Dashboard
+            </a>
+            {% else %}
+            <a href="{{ url_for('main.index') }}" class="btn btn-medical-teal">
+                <i class="bi bi-house me-1"></i> Return to Home
+            </a>
+            {% if status_code in (401, 403) %}
+            <a href="{{ url_for('auth.portal_select') }}" class="btn btn-medical-outline">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Portal Login
+            </a>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
