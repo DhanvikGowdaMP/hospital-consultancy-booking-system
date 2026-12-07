@@ -30,6 +30,18 @@ def create_app(config_class=None):
 
     app.config.from_object(config_class)
 
+    if config_class is ProductionConfig:
+        secret = app.config.get("SECRET_KEY")
+        if not secret or secret == "dev-secret-key-generic-hospital":
+            raise RuntimeError(
+                "Production configuration error: SECRET_KEY must be set to a non-default secret value."
+            )
+        if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+            raise RuntimeError(
+                "Production configuration error: Production database credentials "
+                "(DATABASE_URL or TIDB_* / non-dev DB_*) must be configured."
+            )
+
     # Initialize extensions with the application instance
     db.init_app(app)
     migrate.init_app(app, db)
