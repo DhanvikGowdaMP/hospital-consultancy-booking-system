@@ -19,6 +19,24 @@ def _sanitize_header_value(value: str) -> str:
     return " ".join((value or "").replace("\r", " ").replace("\n", " ").split())
 
 
+def _safe_smtp_detail(exc: BaseException, username: str, password: str) -> str:
+    """Returns a single-line, credential-free diagnostic string for an SMTP/OS exception."""
+    raw = ""
+    smtp_error = getattr(exc, "smtp_error", None)
+    if isinstance(smtp_error, bytes):
+        raw = smtp_error.decode("utf-8", errors="replace")
+    elif smtp_error is not None:
+        raw = str(smtp_error)
+    else:
+        raw = str(exc)
+
+    if password:
+        raw = raw.replace(password, "[REDACTED]")
+    if username:
+        raw = raw.replace(username, "[REDACTED]")
+    return _sanitize_header_value(raw)[:300]
+
+
 def build_external_url(endpoint: str, **values) -> str:
     """Builds an absolute verification or reset URL using APP_BASE_URL when configured."""
     base_url = (current_app.config.get("APP_BASE_URL") or "").strip().rstrip("/")
@@ -40,6 +58,17 @@ def send_email(recipient_email: str, subject: str, body_text: str, body_html: st
     timeout = int(current_app.config.get("MAIL_TIMEOUT_SECONDS") or 15)
 
     if not server_host or not username or not password or not sender:
+        current_app.logger.error(
+            "SMTP configuration incomplete: host_set=%s port=%s use_tls=%s use_ssl=%s "
+            "username_set=%s password_set=%s sender_set=%s",
+            bool(server_host),
+            server_port,
+            use_tls,
+            use_ssl,
+            bool(username),
+            bool(password),
+            bool(sender),
+        )
         raise EmailDeliveryError(
             "Email service is not configured. Please set MAIL_USERNAME and MAIL_PASSWORD (Gmail App Password)."
         )
@@ -67,6 +96,19 @@ def send_email(recipient_email: str, subject: str, body_text: str, body_html: st
                 smtp.login(username, password)
                 smtp.send_message(msg)
     except (smtplib.SMTPException, OSError) as exc:
+        current_app.logger.error(
+            "SMTP delivery failed: host=%s port=%s use_tls=%s use_ssl=%s timeout=%s "
+            "exc_type=%s smtp_code=%s errno=%s detail=%s",
+            server_host,
+            server_port,
+            use_tls,
+            use_ssl,
+            timeout,
+            type(exc).__name__,
+            getattr(exc, "smtp_code", None),
+            getattr(exc, "errno", None),
+            _safe_smtp_detail(exc, username, password),
+        )
         raise EmailDeliveryError(
             f"Unable to deliver email via SMTP ({type(exc).__name__})."
         ) from exc

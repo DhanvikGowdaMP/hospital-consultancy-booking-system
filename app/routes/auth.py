@@ -440,7 +440,14 @@ def resend_verification():
             verification_url = build_external_url("auth.verify_email", token=token)
             try:
                 send_verification_email(user.email, verification_url, recipient_role=user.role)
-            except EmailDeliveryError:
+            except EmailDeliveryError as exc:
+                current_app.logger.error(
+                    "Verification email delivery failed on /auth/resend-verification "
+                    "for user_id=%s role=%s: %s",
+                    user.user_id,
+                    user.role,
+                    exc,
+                )
                 flash(
                     "Unable to send verification email due to an SMTP delivery failure. Please try again later.",
                     "danger",
